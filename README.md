@@ -6,12 +6,12 @@ Gerador de temas aleatórios gratuito, em português e inglês: **600 temas orig
 
 ## Funcionalidades
 
-- **Filtros combináveis:** modo (conversa, redação, debate, oratória, quebra-gelo, diversão), categoria (21, incluindo História do Brasil e Cultura Brasileira), profundidade (leve, médio, profundo) e quantidade (1 a 10).
-- **Sem repetição:** os temas sorteados saem da rodada até você clicar em “Recomeçar rodada”. A barra de progresso mostra quantos ainda restam.
+- **Filtros combináveis:** modo (conversa, redação, debate, oratória, quebra-gelo, diversão), categorias (21, incluindo História do Brasil e Cultura Brasileira — escolha uma ou várias), profundidade (leve, médio, profundo) e quantidade (1 a 10).
+- **Sorteio independente:** cada sorteio é aleatório entre todos os temas que combinam com os filtros, sem rodadas nem temas guardados. O contador mostra quantos temas disponíveis existem e avisa quando a combinação de filtros está vazia.
 - **Ações por tema:** salvar na biblioteca, copiar, compartilhar (Web Share API com fallback para copiar link + tema) e trocar por outro tema da mesma seleção.
 - **Sua biblioteca:** painel lateral com salvos e sorteios recentes, tudo guardado no `localStorage` do navegador.
 - **Tema do dia:** um tema determinístico por data, igual para todo mundo, com ações de salvar, copiar e compartilhar.
-- **Roleta de temas:** SVG com 6 temas do filtro atual, animação de giro, resultado com ações e reconstrução ao mudar filtros ou idioma.
+- **Roleta de temas:** SVG com 6 temas do filtro atual, textos legíveis e sempre na vertical, animação de giro, resultado com ações e reconstrução ao mudar filtros ou idioma.
 - **Cronômetro de oratória:** presets de 1, 2, 3 e 5 minutos, anel de progresso, iniciar/pausar/continuar/zerar, aviso sonoro (Web Audio) e toast ao terminar.
 - **Acessibilidade e UX:** atalho `Enter` para sortear, foco visível, `aria-pressed`/`aria-live`, armadilha de foco e fechamento com `Esc` no painel lateral, suporte a `prefers-reduced-motion`, contraste adequado nos temas escuro e claro e layout responsivo até telas pequenas.
 - **Idiomas:** PT-BR e EN com detecção automática pelo idioma do navegador e preferência persistida. O HTML estático já vem em português para SEO.

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=2">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#gerador" data-i18n="skip">Pular para o sorteador</a>
@@ -64,7 +64,7 @@
         <span data-i18n="eyebrow">600 temas · 21 categorias · grátis e sem cadastro</span>
       </span>
       <h1 data-i18n="heroTitle">Nunca mais fique <span class="grad-text">sem assunto</span>.</h1>
-      <p class="hero-sub" data-i18n="heroSub">Sorteie temas de conversa, redação, debate e oratória em um clique. Temas do Brasil e do mundo, com filtros de modo, categoria e profundidade.</p>
+      <p class="hero-sub" data-i18n="heroSub">Sorteie temas de conversa, redação, debate e oratória em um clique. Temas do Brasil e do mundo, com filtros de modo, categorias e profundidade.</p>
     </section>
 
     <!-- ============ GENERATOR ============ -->
@@ -77,10 +77,20 @@
         </div>
 
         <div class="filters-row">
-          <div class="field">
-            <label class="field-label" for="category"><span class="step" aria-hidden="true">2</span><span data-i18n="stepCategory">Categoria</span></label>
-            <div class="select-wrap">
-              <select id="category"></select>
+          <div class="field field-category" id="category-field">
+            <div class="field-label" id="category-label"><span class="step" aria-hidden="true">2</span><span data-i18n="stepCategory">Categoria</span></div>
+            <div class="multi" id="category-multi">
+              <button type="button" class="multi-toggle" id="category-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="category-panel" aria-labelledby="category-label category-toggle-text">
+                <span class="multi-toggle-text" id="category-toggle-text">Todas as categorias</span>
+                <svg class="multi-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="multi-panel" id="category-panel" hidden>
+                <div class="multi-head">
+                  <p class="multi-hint" data-i18n="categoryHint">Uma ou mais categorias</p>
+                  <button type="button" class="multi-all" id="category-all" aria-pressed="true"><span class="multi-all-icon" aria-hidden="true">✓</span><span data-i18n="allCategories">Todas as categorias</span></button>
+                </div>
+                <div class="multi-list" id="category-list" role="group" aria-labelledby="category-label"></div>
+              </div>
             </div>
           </div>
 
@@ -104,13 +114,7 @@
           <span id="generate-label">Sortear 3 temas</span>
         </button>
 
-        <div class="pool">
-          <div class="pool-info">
-            <p id="pool-text" class="pool-text" aria-live="polite"></p>
-            <div class="pool-bar" aria-hidden="true"><span id="pool-fill"></span></div>
-          </div>
-          <button type="button" class="btn-ghost" id="reset-pool" data-i18n="resetPool">Recomeçar rodada</button>
-        </div>
+        <p class="match-info" id="match-info" aria-live="polite"></p>
       </form>
     </section>
 
@@ -162,7 +166,7 @@
           <div class="wheel-stage">
             <div class="wheel-wrap">
               <div class="wheel-pointer" aria-hidden="true"></div>
-              <svg id="wheel" class="wheel" viewBox="0 0 260 260" role="img" data-i18n-aria="wheelAria" aria-label="Roleta de temas"></svg>
+              <svg id="wheel" class="wheel" viewBox="0 0 300 300" role="img" data-i18n-aria="wheelAria" aria-label="Roleta de temas"></svg>
               <div class="wheel-hub" aria-hidden="true">🎲</div>
             </div>
             <div class="wheel-result" id="wheel-result" aria-live="polite"></div>
@@ -221,12 +225,12 @@
         <article class="how-card">
           <span class="how-icon" aria-hidden="true">🎯</span>
           <h3 data-i18n="how1Title">Filtros que funcionam</h3>
-          <p data-i18n="how1Text">Modo, categoria, profundidade e quantidade em um só lugar, com 21 categorias — incluindo História do Brasil e Cultura Brasileira.</p>
+          <p data-i18n="how1Text">Modo, várias categorias, profundidade e quantidade em um só lugar, com 21 categorias — incluindo História do Brasil e Cultura Brasileira.</p>
         </article>
         <article class="how-card">
-          <span class="how-icon" aria-hidden="true">♻️</span>
-          <h3 data-i18n="how2Title">Sem repetição</h3>
-          <p data-i18n="how2Text">Os temas sorteados saem da rodada até você recomeçar. Nada de tirar a mesma carta duas vezes.</p>
+          <span class="how-icon" aria-hidden="true">🔀</span>
+          <h3 data-i18n="how2Title">Sorteio de verdade</h3>
+          <p data-i18n="how2Text">Cada sorteio é independente: os temas vêm sempre de tudo o que combina com os seus filtros, sem esconder opções. Se quiser outro, é só trocar ou sortear de novo.</p>
         </article>
         <article class="how-card">
           <span class="how-icon" aria-hidden="true">⭐</span>
@@ -284,14 +288,14 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/i18n.js?v=2"></script>
-  <script src="assets/data/brasil.js?v=2"></script>
-  <script src="assets/data/mundo.js?v=2"></script>
-  <script src="assets/data/mente.js?v=2"></script>
-  <script src="assets/data/cultura.js?v=2"></script>
-  <script src="assets/data/vida.js?v=2"></script>
-  <script src="assets/data/sociedade.js?v=2"></script>
-  <script src="assets/data/planeta.js?v=2"></script>
-  <script src="assets/app.js?v=2"></script>
+  <script src="assets/i18n.js?v=3"></script>
+  <script src="assets/data/brasil.js?v=3"></script>
+  <script src="assets/data/mundo.js?v=3"></script>
+  <script src="assets/data/mente.js?v=3"></script>
+  <script src="assets/data/cultura.js?v=3"></script>
+  <script src="assets/data/vida.js?v=3"></script>
+  <script src="assets/data/sociedade.js?v=3"></script>
+  <script src="assets/data/planeta.js?v=3"></script>
+  <script src="assets/app.js?v=3"></script>
 </body>
 </html>

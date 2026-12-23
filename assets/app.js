@@ -37,7 +37,6 @@
     lang: 'ta_lang',
     theme: 'ta_theme',
     filters: 'ta_filters_v1',
-    drawn: 'ta_drawn_v1',
     saved: 'ta_saved_v1',
     recent: 'ta_recent_v1'
   };
@@ -118,14 +117,34 @@
   /* ------------------------------------------------------------------------
      Estado
      ------------------------------------------------------------------------ */
-  const DEFAULT_FILTERS = { mode: 'all', category: 'all', depth: 'all', count: 3 };
+  // categories vazio = todas as categorias
+  const DEFAULT_FILTERS = { mode: 'all', categories: [], depth: 'all', count: 3 };
+
+  function sanitizeCategories(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    list.forEach(id => {
+      if (typeof id === 'string' && CAT_BY_ID.has(id) && !seen.has(id)) {
+        seen.add(id);
+        out.push(id);
+      }
+    });
+    // seleção completa equivale a "todas"
+    return out.length === CATEGORIES.length ? [] : out;
+  }
 
   function loadFilters() {
     const raw = store.get(KEYS.filters, null);
     const f = Object.assign({}, DEFAULT_FILTERS);
     if (raw && typeof raw === 'object') {
       if (MODES.some(m => m.id === raw.mode)) f.mode = raw.mode;
-      if (raw.category === 'all' || CAT_BY_ID.has(raw.category)) f.category = raw.category;
+      if (Array.isArray(raw.categories)) {
+        f.categories = sanitizeCategories(raw.categories);
+      } else if (raw.category && raw.category !== 'all' && CAT_BY_ID.has(raw.category)) {
+        // migra o formato antigo de categoria única
+        f.categories = sanitizeCategories([raw.category]);
+      }
       if (DEPTHS.some(d => d.id === raw.depth)) f.depth = raw.depth;
       const c = Number(raw.count);
       if (Number.isFinite(c)) f.count = Math.max(1, Math.min(10, Math.round(c)));
@@ -158,7 +177,6 @@
     lang: detectLang(),
     theme: detectTheme(),
     filters: loadFilters(),
-    drawn: new Set(sanitizeIds(store.get(KEYS.drawn, []))),
     saved: sanitizeIds(store.get(KEYS.saved, [])),
     recent: sanitizeIds(store.get(KEYS.recent, [])),
     results: [],
@@ -179,7 +197,12 @@
      ------------------------------------------------------------------------ */
   const el = {
     modeChips: $('mode-chips'),
-    category: $('category'),
+    categoryMulti: $('category-multi'),
+    categoryToggle: $('category-toggle'),
+    categoryToggleText: $('category-toggle-text'),
+    categoryPanel: $('category-panel'),
+    categoryList: $('category-list'),
+    categoryAll: $('category-all'),
     depthSeg: $('depth-seg'),
     countMinus: $('count-minus'),
     countPlus: $('count-plus'),
@@ -188,9 +211,7 @@
     genBtn: $('generate-btn'),
     genDice: $('gen-dice'),
     genLabel: $('generate-label'),
-    poolText: $('pool-text'),
-    poolFill: $('pool-fill'),
-    resetPool: $('reset-pool'),
+    matchInfo: $('match-info'),
     resultsSection: $('resultados'),
     results: $('results'),
     resultsCount: $('results-count'),
@@ -298,15 +319,81 @@
     ).join('');
   }
 
-  function renderCategoryOptions() {
-    const option = (c) => '<option value="' + c.id + '">' + c.emoji + ' ' + esc(c[state.lang]) + '</option>';
-    const br = CATEGORIES.filter(c => c.group === 'br');
-    const world = CATEGORIES.filter(c => c.group !== 'br');
-    el.category.innerHTML =
-      '<option value="all">' + esc(t('allCategories')) + '</option>' +
-      '<optgroup label="' + esc(t('groupBr')) + '">' + br.map(option).join('') + '</optgroup>' +
-      '<optgroup label="' + esc(t('groupWorld')) + '">' + world.map(option).join('') + '</optgroup>';
-    el.category.value = state.filters.category;
+  /* --- Categorias (seleção múltipla; lista vazia = todas) --- */
+  function isCategoryChecked(id) {
+    const sel = state.filters.categories;
+    return sel.length === 0 || sel.indexOf(id) !== -1;
+  }
+
+  function categoryOptionHTML(c) {
+    return '<label class="multi-option">' +
+      '<input type="checkbox" class="multi-check" value="' + c.id + '"' + (isCategoryChecked(c.id) ? ' checked' : '') + '>' +
+      '<span class="multi-box" aria-hidden="true"></span>' +
+      '<span class="multi-emoji" aria-hidden="true">' + c.emoji + '</span>' +
+      '<span class="multi-name">' + esc(c[state.lang]) + '</span>' +
+      '</label>';
+  }
+
+  function categoryGroupHTML(groupId, titleKey) {
+    const wantBr = groupId === 'br';
+    const items = CATEGORIES.filter(c => (c.group === 'br') === wantBr);
+    return '<div class="multi-group">' +
+      '<p class="multi-group-title">' + esc(t(titleKey)) + '</p>' +
+      items.map(categoryOptionHTML).join('') +
+      '</div>';
+  }
+
+  function updateCategoryControl() {
+    const sel = state.filters.categories;
+    const allSelected = sel.length === 0;
+    Array.prototype.forEach.call(el.categoryList.querySelectorAll('input[type="checkbox"]'), input => {
+      input.checked = allSelected || sel.indexOf(input.value) !== -1;
+    });
+    el.categoryAll.classList.toggle('is-active', allSelected);
+    el.categoryAll.setAttribute('aria-pressed', allSelected ? 'true' : 'false');
+    let label;
+    if (allSelected) {
+      label = t('allCategories');
+    } else if (sel.length === 1) {
+      const c = CAT_BY_ID.get(sel[0]);
+      label = c ? c.emoji + ' ' + c[state.lang] : t('allCategories');
+    } else {
+      label = fmt(t('categoriesSelected'), { n: sel.length });
+    }
+    el.categoryToggleText.textContent = label;
+    el.categoryToggle.classList.toggle('has-filter', !allSelected);
+  }
+
+  function buildCategoryList() {
+    el.categoryList.innerHTML = categoryGroupHTML('br', 'groupBr') + categoryGroupHTML('world', 'groupWorld');
+    updateCategoryControl();
+  }
+
+  function openCategoryPanel(open) {
+    const next = open !== undefined ? open : el.categoryPanel.hidden;
+    el.categoryPanel.hidden = !next;
+    el.categoryToggle.setAttribute('aria-expanded', next ? 'true' : 'false');
+    el.categoryMulti.classList.toggle('is-open', next);
+    if (next) {
+      const first = el.categoryList.querySelector('input[type="checkbox"]');
+      if (first) window.setTimeout(() => { if (!el.categoryPanel.hidden) first.focus(); }, 30);
+    }
+  }
+
+  function readCategoryChecks() {
+    const checked = {};
+    Array.prototype.forEach.call(el.categoryList.querySelectorAll('input[type="checkbox"]'), input => {
+      if (input.checked) checked[input.value] = true;
+    });
+    // nenhuma marcada (ou todas) equivale a "todas as categorias"
+    return CATEGORIES.filter(c => checked[c.id]).map(c => c.id);
+  }
+
+  function onCategoriesChanged() {
+    persistFilters();
+    updateCategoryControl();
+    renderMatchInfo();
+    markWheelDirty();
   }
 
   function renderDepthSeg() {
@@ -331,47 +418,29 @@
     const f = state.filters;
     return TOPICS.filter(tp =>
       (f.mode === 'all' || tp.mode === f.mode) &&
-      (f.category === 'all' || tp.cat === f.category) &&
+      (f.categories.length === 0 || f.categories.indexOf(tp.cat) !== -1) &&
       (f.depth === 'all' || tp.depth === f.depth)
     );
   }
 
-  function getRemaining(pool) {
-    const source = pool || getPool();
-    const out = [];
-    for (let i = 0; i < source.length; i++) {
-      if (!state.drawn.has(source[i].id)) out.push(source[i]);
-    }
-    return out;
-  }
-
-  function renderPool() {
-    const pool = getPool();
-    const remaining = getRemaining(pool).length;
-    const total = pool.length;
-    if (remaining <= 0) {
-      el.poolText.innerHTML = fmt(t('poolEmpty'), { total: total });
-    } else {
-      el.poolText.innerHTML = fmt(t('poolRest'), { remaining: remaining, total: total });
-    }
-    const pct = total ? Math.round(((total - remaining) / total) * 100) : 0;
-    el.poolFill.style.width = pct + '%';
-    el.resetPool.disabled = state.drawn.size === 0;
-    el.resetPool.classList.toggle('nudge', remaining <= 0 && state.drawn.size > 0);
-  }
-
-  function persistDrawn() {
-    store.set(KEYS.drawn, Array.from(state.drawn));
+  function renderMatchInfo() {
+    const n = getPool().length;
+    el.matchInfo.innerHTML = n ? fmt(t('matchInfo'), { n: n }) : esc(t('matchNone'));
+    el.matchInfo.classList.toggle('is-empty', n === 0);
+    el.genBtn.disabled = n === 0;
   }
 
   function onFiltersChanged() {
     persistFilters();
-    renderModeChips();
-    renderCategoryOptions();
-    renderDepthSeg();
+    Array.prototype.forEach.call(el.modeChips.children, btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.mode === state.filters.mode ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(el.depthSeg.children, btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.depth === state.filters.depth ? 'true' : 'false');
+    });
     renderCount();
     renderGenerateLabel();
-    renderPool();
+    renderMatchInfo();
     markWheelDirty();
   }
 
@@ -402,19 +471,14 @@
   function handleGenerate() {
     animateDice();
     const pool = getPool();
-    const remaining = getRemaining(pool);
-    if (!remaining.length) {
-      showToast(t('toastPoolEmpty'));
-      renderPool();
+    if (!pool.length) {
+      showToast(t('toastNoTopics'));
       return;
     }
-    const chosen = sample(remaining, state.filters.count);
-    chosen.forEach(tp => state.drawn.add(tp.id));
-    persistDrawn();
+    const chosen = sample(pool, state.filters.count);
     state.results = chosen.map(tp => tp.id);
     addRecent(state.results);
     renderResults({ animate: true });
-    renderPool();
     scrollToResultsIfNeeded();
   }
 
@@ -466,15 +530,15 @@
   function swapTopic(index) {
     if (!Number.isInteger(index) || index < 0 || index >= state.results.length) return;
     const currentId = state.results[index];
-    const remaining = getRemaining().filter(tp => tp.id !== currentId);
-    if (!remaining.length) {
-      showToast(t('toastPoolEmpty'));
-      renderPool();
+    const fullPool = getPool();
+    // prefere um tema que ainda não esteja entre os sorteados na tela
+    let pool = fullPool.filter(tp => state.results.indexOf(tp.id) === -1);
+    if (!pool.length) pool = fullPool.filter(tp => tp.id !== currentId);
+    if (!pool.length) {
+      showToast(t('toastSwapNone'));
       return;
     }
-    const tp = remaining[Math.floor(Math.random() * remaining.length)];
-    state.drawn.add(tp.id);
-    persistDrawn();
+    const tp = pool[Math.floor(Math.random() * pool.length)];
     state.results[index] = tp.id;
     addRecent([tp.id]);
     const oldCard = el.results.querySelector('.topic-card[data-index="' + index + '"]');
@@ -487,7 +551,6 @@
     } else {
       renderResults({ animate: false });
     }
-    renderPool();
   }
 
   function clearResults() {
@@ -759,12 +822,12 @@
     el.langBtns.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.lang === state.lang ? 'true' : 'false'));
     applyI18n();
     renderModeChips();
-    renderCategoryOptions();
+    buildCategoryList();
     renderDepthSeg();
     renderCount();
     renderGenerateLabel();
     renderResults({ animate: false });
-    renderPool();
+    renderMatchInfo();
     renderQotd();
     renderDrawer();
     renderWheelForLanguage();
@@ -795,32 +858,45 @@
      ------------------------------------------------------------------------ */
   const WHEEL_COLORS = ['#FFB347', '#FF7A59', '#FF5C8A', '#C084FC', '#60A5FA', '#2DD4BF', '#A3E635', '#F472B6'];
   const WHEEL_SEGMENTS = 6;
-  const WHEEL_C = 150;
-  const WHEEL_R = 146;
+  const WHEEL_C = 150;                    // viewBox 300x300: centro exato (150,150)
+  const WHEEL_R = 143;
+  const WHEEL_FS = 12;
+  const WHEEL_CAPS = [13, 13, 12];        // largura máxima (em caracteres) de cada linha
+  const WHEEL_ANCHOR_R = 132;             // início do texto perto da borda
+  const WHEEL_LINE_H = 15;                // espaçamento entre linhas (perpendicular ao raio)
 
-  function wrapLabel(text, maxOuter, maxInner) {
-    const words = text.split(/\s+/);
-    let line1 = '';
-    let line2 = '';
+  // Quebra o tema em até 3 linhas curtas para caber no setor, sem cortar palavras no meio.
+  function wrapWheelLabel(text, caps) {
+    const words = String(text).trim().split(/\s+/);
+    const lines = [];
     let idx = 0;
-    while (idx < words.length) {
-      const test = line1 ? line1 + ' ' + words[idx] : words[idx];
-      if (test.length <= maxOuter) { line1 = test; idx++; } else break;
-    }
-    if (!line1) {
-      return [text.length > maxOuter ? text.slice(0, Math.max(1, maxOuter - 1)) + '…' : text];
-    }
-    while (idx < words.length) {
-      const test = line2 ? line2 + ' ' + words[idx] : words[idx];
-      if (test.length <= maxInner) { line2 = test; idx++; } else break;
-    }
-    if (idx < words.length) {
-      if (!line2) { line2 = words[idx]; idx++; }
+    while (idx < words.length && lines.length < caps.length) {
+      const li = lines.length;
+      const cap = caps[li];
       const rest = words.slice(idx).join(' ');
-      const full = rest ? line2 + ' ' + rest : line2;
-      line2 = full.length > maxInner ? full.slice(0, Math.max(1, maxInner - 1)).trimEnd() + '…' : full;
+      if (rest.length <= cap) {
+        lines.push(rest);
+        break;
+      }
+      let line = '';
+      while (idx < words.length) {
+        const next = line ? line + ' ' + words[idx] : words[idx];
+        if (next.length > cap) break;
+        line = next;
+        idx++;
+      }
+      if (!line) {
+        // palavra sozinha maior que a linha: corta com reticências e encerra
+        lines.push(words[idx].slice(0, Math.max(1, cap - 1)) + '…');
+        return lines;
+      }
+      const isLast = li === caps.length - 1;
+      if (isLast && idx < words.length) {
+        line = line.length < cap ? line + '…' : line.slice(0, Math.max(1, cap - 1)).trimEnd() + '…';
+      }
+      lines.push(line);
     }
-    return line2 ? [line1, line2] : [line1];
+    return lines;
   }
 
   function wheelSVG(picks) {
@@ -828,7 +904,7 @@
     const cx = WHEEL_C;
     const cy = WHEEL_C;
     const r = WHEEL_R;
-    let out = '';
+    let out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 2.6) + '" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="5.2"/>';
     if (n === 1) {
       out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + WHEEL_COLORS[0] + '"/>';
     } else {
@@ -842,23 +918,24 @@
         const y1 = (cy + r * Math.sin(a1)).toFixed(2);
         const large = seg > 180 ? 1 : 0;
         out += '<path d="M' + cx + ' ' + cy + ' L' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x1 + ' ' + y1 + ' Z" fill="' +
-          WHEEL_COLORS[i % WHEEL_COLORS.length] + '" stroke="rgba(255,255,255,.42)" stroke-width="1.2"/>';
+          WHEEL_COLORS[i % WHEEL_COLORS.length] + '" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>';
       }
     }
     const seg = 360 / n;
-    const fs = 10.6;
-    const maxOuter = Math.max(8, Math.floor((r - 16 - 34) / (fs * 0.56)));
-    const maxInner = Math.max(8, Math.floor((r - 44 - 34) / (fs * 0.56)));
     for (let i = 0; i < n; i++) {
       const midDeg = i * seg + seg / 2 - 90;
       const mid = midDeg * Math.PI / 180;
-      const lines = wrapLabel(topicText(picks[i]), maxOuter, maxInner);
-      const radii = lines.length > 1 ? [r - 16, r - 44] : [r - 26];
+      // O texto corre no sentido do raio. No lado esquerdo ele é invertido (rotação + 180°)
+      // e passa a ser ancorado pela borda externa, para nunca ficar de cabeça para baixo.
+      const flip = Math.cos(mid) < -0.001;
+      const rot = (flip ? midDeg + 180 : midDeg).toFixed(2);
+      const anchor = flip ? 'start' : 'end';
+      const lines = wrapWheelLabel(topicText(picks[i]), WHEEL_CAPS);
+      const x = (cx + (flip ? -WHEEL_ANCHOR_R : WHEEL_ANCHOR_R)).toFixed(2);
       lines.forEach((line, li) => {
-        const rr = radii[li] || radii[0];
-        const x = (cx + rr * Math.cos(mid)).toFixed(2);
-        const y = (cy + rr * Math.sin(mid)).toFixed(2);
-        out += '<text x="' + x + '" y="' + y + '" transform="rotate(' + midDeg.toFixed(2) + ' ' + x + ' ' + y + ')" text-anchor="end" dominant-baseline="middle" font-family="\'Plus Jakarta Sans\', system-ui, sans-serif" font-size="' + fs + '" font-weight="700" fill="#231326">' + esc(line) + '</text>';
+        // linhas paralelas, deslocadas perpendicularmente ao raio
+        const y = (cy + (li - (lines.length - 1) / 2) * WHEEL_LINE_H).toFixed(2);
+        out += '<text x="' + x + '" y="' + y + '" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" text-anchor="' + anchor + '" dominant-baseline="central" font-family="\'Plus Jakarta Sans\', system-ui, sans-serif" font-size="' + WHEEL_FS + '" font-weight="700" fill="#231326">' + esc(line) + '</text>';
       });
     }
     return out;
@@ -894,8 +971,8 @@
     el.wheel.style.transition = 'none';
     el.wheel.style.transform = 'rotate(0deg)';
     if (!picks.length) {
-      el.wheel.innerHTML = '<circle cx="150" cy="150" r="146" fill="var(--surface-2)"/>' +
-        '<text x="150" y="150" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="var(--muted)">' + esc(t('wheelEmptyShort')) + '</text>';
+      el.wheel.innerHTML = '<circle cx="150" cy="150" r="143" fill="var(--surface-2)"/>' +
+        '<text x="150" y="150" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--muted)">' + esc(t('wheelEmptyShort')) + '</text>';
       el.spinBtn.disabled = true;
       el.spinLabel.textContent = t('spin');
     } else {
@@ -928,7 +1005,7 @@
     const w = state.wheel;
     if (w.spinning) return;
     if (w.dirty) buildWheel(); // aplica filtros/idioma alterados durante o giro anterior
-    if (!w.topics.length) { showToast(t('toastPoolEmpty')); return; }
+    if (!w.topics.length) { showToast(t('toastNoTopics')); return; }
     w.spinning = true;
     w.selected = null;
     w.token += 1;
@@ -1118,9 +1195,23 @@
       onFiltersChanged();
     });
 
-    el.category.addEventListener('change', () => {
-      state.filters.category = el.category.value;
-      onFiltersChanged();
+    el.categoryToggle.addEventListener('click', () => openCategoryPanel());
+    el.categoryAll.addEventListener('click', () => {
+      state.filters.categories = [];
+      onCategoriesChanged();
+      openCategoryPanel(false);
+      el.categoryToggle.focus();
+    });
+    el.categoryList.addEventListener('change', () => {
+      state.filters.categories = sanitizeCategories(readCategoryChecks());
+      onCategoriesChanged();
+    });
+    el.categoryMulti.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !el.categoryPanel.hidden) {
+        event.stopPropagation();
+        openCategoryPanel(false);
+        el.categoryToggle.focus();
+      }
     });
 
     el.countMinus.addEventListener('click', () => {
@@ -1137,14 +1228,6 @@
       persistFilters();
       renderCount();
       renderGenerateLabel();
-    });
-
-    el.resetPool.addEventListener('click', () => {
-      if (!state.drawn.size) return;
-      state.drawn.clear();
-      persistDrawn();
-      renderPool();
-      showToast(t('toastPoolReset'));
     });
 
     el.copyAll.addEventListener('click', copyAllResults);
@@ -1172,6 +1255,7 @@
     el.drawer.addEventListener('keydown', trapFocus);
 
     document.addEventListener('click', event => {
+      if (!el.categoryPanel.hidden && !el.categoryMulti.contains(event.target)) openCategoryPanel(false);
       const btn = event.target.closest('[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
@@ -1210,6 +1294,7 @@
     applyTheme();
     applyLanguage();
     bindEvents();
+    try { window.localStorage.removeItem('ta_drawn_v1'); } catch (err) { /* ignora */ }
     if (el.year) el.year.textContent = String(new Date().getFullYear());
   }
 
