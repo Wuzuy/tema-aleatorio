@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tema Aleatório — Gerador de Temas para Conversa, Redação, Debate e Oratória</title>
+  <meta name="description" content="Sorteie temas de graça em 1 clique: 600 ideias para conversa, redação, debate e oratória em 21 categorias, incluindo História do Brasil e Cultura Brasileira. Em português e inglês, sem cadastro.">
+  <meta name="theme-color" content="#0c1022">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tema Aleatório — Gerador de Temas">
+  <meta property="og:description" content="600 temas para conversar, escrever, debater e apresentar — com filtros de modo, categoria e profundidade. Grátis e sem cadastro.">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#gerador" data-i18n="skip">Pular para o sorteador</a>
+
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Tema Aleatório — início">
+        <span class="brand-mark" aria-hidden="true">🎲</span>
+        <span class="brand-name">Tema Aleatório</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal" data-i18n-aria="navLabel">
+        <a href="#gerador" data-i18n="navGenerator">Sorteador</a>
+        <a href="#tema-do-dia" data-i18n="navQotd">Tema do dia</a>
+        <a href="#roleta" data-i18n="navWheel">Roleta</a>
+        <a href="#cronometro" data-i18n="navTimer">Cronômetro</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn" data-lang="pt" aria-pressed="true">PT</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" data-i18n-aria="themeToggle" aria-label="Alternar tema claro e escuro">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2 12h2.4M19.6 12H22M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button type="button" class="saved-btn" id="open-drawer" aria-haspopup="dialog" aria-controls="drawer">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9L12 2.8z"/></svg>
+          <span class="saved-btn-label" data-i18n="navSaved">Salvos</span>
+          <span class="badge-count" id="saved-count" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero container">
+      <span class="eyebrow">
+        <span class="pulse" aria-hidden="true"></span>
+        <span data-i18n="eyebrow">600 temas · 21 categorias · grátis e sem cadastro</span>
+      </span>
+      <h1 data-i18n="heroTitle">Nunca mais fique <span class="grad-text">sem assunto</span>.</h1>
+      <p class="hero-sub" data-i18n="heroSub">Sorteie temas de conversa, redação, debate e oratória em um clique. Temas do Brasil e do mundo, com filtros de modo, categoria e profundidade.</p>
+    </section>
+
+    <!-- ============ GENERATOR ============ -->
+    <section class="container" id="gerador" aria-labelledby="gen-sr-title">
+      <h2 id="gen-sr-title" class="sr-only" data-i18n="genSrTitle">Sorteador de temas</h2>
+      <form class="generator-card" id="gen-form" novalidate>
+        <div class="field">
+          <div class="field-label" id="mode-label"><span class="step" aria-hidden="true">1</span><span data-i18n="stepMode">Modo</span></div>
+          <div class="chips" id="mode-chips" role="group" aria-labelledby="mode-label"></div>
+        </div>
+
+        <div class="filters-row">
+          <div class="field">
+            <label class="field-label" for="category"><span class="step" aria-hidden="true">2</span><span data-i18n="stepCategory">Categoria</span></label>
+            <div class="select-wrap">
+              <select id="category"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label" id="depth-label"><span class="step" aria-hidden="true">3</span><span data-i18n="stepDepth">Profundidade</span></div>
+            <div class="segmented" id="depth-seg" role="group" aria-labelledby="depth-label"></div>
+          </div>
+
+          <div class="field field-count">
+            <label class="field-label" for="count-value" id="count-label"><span class="step" aria-hidden="true">4</span><span data-i18n="stepCount">Quantos temas?</span></label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" id="count-minus" data-i18n-aria="decrease" aria-label="Diminuir">−</button>
+              <output class="stepper-value" id="count-value" for="count-minus count-plus">3</output>
+              <button type="button" class="stepper-btn" id="count-plus" data-i18n-aria="increase" aria-label="Aumentar">+</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="generate-btn">
+          <span class="dice" id="gen-dice" aria-hidden="true">🎲</span>
+          <span id="generate-label">Sortear 3 temas</span>
+        </button>
+
+        <div class="pool">
+          <div class="pool-info">
+            <p id="pool-text" class="pool-text" aria-live="polite"></p>
+            <div class="pool-bar" aria-hidden="true"><span id="pool-fill"></span></div>
+          </div>
+          <button type="button" class="btn-ghost" id="reset-pool" data-i18n="resetPool">Recomeçar rodada</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section class="container results-section" id="resultados" aria-labelledby="results-title">
+      <div class="section-head">
+        <h2 id="results-title"><span data-i18n="resultsTitle">Seus temas</span> <span class="count-pill" id="results-count" hidden>0</span></h2>
+        <div class="head-actions">
+          <button type="button" class="btn-ghost" id="copy-all" data-i18n="copyAll" hidden>Copiar todos</button>
+          <button type="button" class="btn-ghost" id="clear-results" data-i18n="clear" hidden>Limpar</button>
+        </div>
+      </div>
+      <div id="results" class="results-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ TOOLS ============ -->
+    <section class="container tools-section" id="ferramentas" aria-labelledby="tools-title">
+      <div class="section-head section-head-center">
+        <div>
+          <h2 id="tools-title" data-i18n="toolsTitle">Mais ferramentas</h2>
+          <p class="section-sub" data-i18n="toolsSub">Tudo usando os mesmos filtros que você escolheu acima.</p>
+        </div>
+      </div>
+
+      <div class="tools-grid">
+        <!-- Topic of the day -->
+        <article class="tool-card" id="tema-do-dia" aria-labelledby="qotd-title">
+          <div class="tool-head">
+            <span class="tool-icon" aria-hidden="true">☀️</span>
+            <div>
+              <h3 id="qotd-title" data-i18n="qotdTitle">Tema do dia</h3>
+              <p class="tool-sub" data-i18n="qotdSub">Um tema novo a cada dia, igual para todo mundo.</p>
+            </div>
+          </div>
+          <p class="qotd-date" id="qotd-date"></p>
+          <p class="qotd-topic" id="qotd-topic"></p>
+          <div class="card-actions" id="qotd-actions"></div>
+        </article>
+
+        <!-- Wheel -->
+        <article class="tool-card" id="roleta" aria-labelledby="wheel-title">
+          <div class="tool-head">
+            <span class="tool-icon" aria-hidden="true">🎡</span>
+            <div>
+              <h3 id="wheel-title" data-i18n="wheelTitle">Roleta de temas</h3>
+              <p class="tool-sub" data-i18n="wheelSub">Gire e deixe o acaso escolher entre 6 temas do filtro atual.</p>
+            </div>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-wrap">
+              <div class="wheel-pointer" aria-hidden="true"></div>
+              <svg id="wheel" class="wheel" viewBox="0 0 260 260" role="img" data-i18n-aria="wheelAria" aria-label="Roleta de temas"></svg>
+              <div class="wheel-hub" aria-hidden="true">🎲</div>
+            </div>
+            <div class="wheel-result" id="wheel-result" aria-live="polite"></div>
+            <button type="button" class="btn-primary btn-compact" id="spin-btn">
+              <span aria-hidden="true">🎯</span>
+              <span id="spin-label">Girar a roleta</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Timer -->
+        <article class="tool-card" id="cronometro" aria-labelledby="timer-title">
+          <div class="tool-head">
+            <span class="tool-icon" aria-hidden="true">⏱️</span>
+            <div>
+              <h3 id="timer-title" data-i18n="timerTitle">Cronômetro de oratória</h3>
+              <p class="tool-sub" data-i18n="timerSub">Marque o tempo da sua fala ou apresentação.</p>
+            </div>
+          </div>
+          <div class="timer-stage">
+            <div class="timer-ring" id="timer-ring">
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <defs>
+                  <linearGradient id="timer-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffb347"/>
+                    <stop offset=".55" stop-color="#ff7a59"/>
+                    <stop offset="1" stop-color="#ff4d8d"/>
+                  </linearGradient>
+                </defs>
+                <circle class="timer-track" cx="80" cy="80" r="66"/>
+                <circle class="timer-progress" id="timer-progress" cx="80" cy="80" r="66"/>
+              </svg>
+              <div class="timer-readout">
+                <span id="timer-display">02:00</span>
+                <span class="timer-caption" id="timer-caption" data-i18n="timerCaption">tempo restante</span>
+              </div>
+            </div>
+            <div class="timer-side">
+              <div class="timer-presets" id="timer-presets" role="group" data-i18n-aria="timerPresetsAria" aria-label="Duração"></div>
+              <div class="timer-controls">
+                <button type="button" class="btn-primary btn-compact" id="timer-toggle"><span id="timer-toggle-label">Iniciar</span></button>
+                <button type="button" class="btn-ghost" id="timer-reset" data-i18n="timerReset">Zerar</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ HOW ============ -->
+    <section class="container how-section" aria-labelledby="how-title">
+      <div class="section-head section-head-center">
+        <h2 id="how-title" data-i18n="howTitle">Feito para pensar, falar e escrever</h2>
+      </div>
+      <div class="how-grid">
+        <article class="how-card">
+          <span class="how-icon" aria-hidden="true">🎯</span>
+          <h3 data-i18n="how1Title">Filtros que funcionam</h3>
+          <p data-i18n="how1Text">Modo, categoria, profundidade e quantidade em um só lugar, com 21 categorias — incluindo História do Brasil e Cultura Brasileira.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-icon" aria-hidden="true">♻️</span>
+          <h3 data-i18n="how2Title">Sem repetição</h3>
+          <p data-i18n="how2Text">Os temas sorteados saem da rodada até você recomeçar. Nada de tirar a mesma carta duas vezes.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-icon" aria-hidden="true">⭐</span>
+          <h3 data-i18n="how3Title">Seus, em qualquer lugar</h3>
+          <p data-i18n="how3Text">Salve favoritos e reveja os sorteios recentes. Tudo fica no seu navegador, sem cadastro e sem anúncios.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <span class="brand-mark small" aria-hidden="true">🎲</span>
+          <span class="brand-name">Tema Aleatório</span>
+        </a>
+        <p data-i18n="footerTagline">Temas para conversar, escrever, debater e apresentar — em português e inglês.</p>
+      </div>
+      <div class="footer-meta">
+        <p data-i18n="footerPrivacy">Gratuito, sem anúncios e sem cadastro. Favoritos e histórico ficam só no seu navegador.</p>
+        <p class="footer-links">
+          <a href="https://github.com/Wuzuy/tema-aleatorio" target="_blank" rel="noopener" data-i18n="footerSource">Código no GitHub</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/Wuzuy/tema-aleatorio/issues" target="_blank" rel="noopener" data-i18n="footerReport">Encontrar um problema</a>
+          <span aria-hidden="true">·</span>
+          <span>© <span id="year">2026</span> Tema Aleatório</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ DRAWER ============ -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="drawer-title" data-i18n="drawerTitle">Sua biblioteca</h2>
+      <button type="button" class="icon-btn" id="close-drawer" data-i18n-aria="close" aria-label="Fechar">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-tabs" role="tablist" aria-label="Biblioteca">
+      <button type="button" class="drawer-tab" id="tab-saved" role="tab" aria-selected="true" aria-controls="panel-saved" data-tab="saved">
+        <span data-i18n="tabSaved">Salvos</span> <span class="tab-count" id="tab-saved-count">0</span>
+      </button>
+      <button type="button" class="drawer-tab" id="tab-recent" role="tab" aria-selected="false" aria-controls="panel-recent" data-tab="recent">
+        <span data-i18n="tabRecent">Recentes</span> <span class="tab-count" id="tab-recent-count">0</span>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-panel" id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" tabindex="0"></div>
+      <div class="drawer-panel" id="panel-recent" role="tabpanel" aria-labelledby="tab-recent" tabindex="0" hidden></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/i18n.js"></script>
+  <script src="assets/data/brasil.js"></script>
+  <script src="assets/data/mundo.js"></script>
+  <script src="assets/data/mente.js"></script>
+  <script src="assets/data/cultura.js"></script>
+  <script src="assets/data/vida.js"></script>
+  <script src="assets/data/sociedade.js"></script>
+  <script src="assets/data/planeta.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
