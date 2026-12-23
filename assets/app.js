@@ -136,8 +136,15 @@
   function detectLang() {
     const stored = store.get(KEYS.lang, null);
     if (stored === 'pt' || stored === 'en') return stored;
-    const nav = (navigator.language || 'pt').toLowerCase();
-    return nav.indexOf('pt') === 0 ? 'pt' : 'en';
+    // Se o português estiver entre os idiomas preferidos do navegador, abre em PT;
+    // caso contrário, inglês se disponível; senão, português como padrão.
+    const list = Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || 'pt'];
+    const norm = list.map(l => String(l || '').toLowerCase());
+    if (norm.some(l => l.indexOf('pt') === 0)) return 'pt';
+    if (norm.some(l => l.indexOf('en') === 0)) return 'en';
+    return 'pt';
   }
 
   function detectTheme() {
