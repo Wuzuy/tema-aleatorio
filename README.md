@@ -7,6 +7,7 @@ Gerador de temas aleatórios gratuito, em português e inglês: **2.520 temas or
 ## Funcionalidades
 
 - **Filtros combináveis:** modo (conversa, redação, debate, oratória, quebra-gelo, diversão), categorias em grade alinhada de chips com seleção múltipla (20, agrupadas em Brasil — com Cultura Brasileira — e Geral e mundo — com História misturando Brasil e mundo), profundidade (leve, médio, profundo) e quantidade (1 a 10).
+- **Oratória só com o tema:** no modo Oratória o sorteio entrega apenas o assunto (ex.: "Getúlio Vargas", "Semana de Arte Moderna"), sem roteiro, tempo de fala ou recorte de pesquisa pronto — quem apresenta decide como abordar.
 - **Sorteio independente:** cada sorteio é aleatório entre todos os temas que combinam com os filtros, sem rodadas nem temas guardados. O contador mostra quantos temas disponíveis existem e avisa quando a combinação de filtros está vazia.
 - **Ações por tema:** salvar na biblioteca, copiar, compartilhar (Web Share API com fallback para copiar link + tema) e trocar por outro tema da mesma seleção.
 - **Sua biblioteca:** painel lateral com salvos e sorteios recentes, tudo guardado no `localStorage` do navegador.
@@ -26,7 +27,7 @@ assets/
   app.js              toda a lógica da aplicação
   styles.css          estilos (visual editorial quente inspirado no Em Pauta, temas escuro e claro, responsivo)
   favicon.svg         ícone
-  data/*.js           banco de 2.520 temas (9 arquivos, [modo, profundidade, pt, en]; extra.js traz a expansão e historia.js une História do Brasil e do mundo)
+  data/*.js           banco de 2.520 temas (10 arquivos, [modo, profundidade, pt, en]; extra.js traz a expansão, historia.js une História do Brasil e do mundo e oratoria.js deixa o modo Oratória só com o tema)
 tools/
   validate.js         valida contagem, modos, profundidades e duplicatas
   serve.js            servidor estático local para desenvolvimento
@@ -63,7 +64,7 @@ window.TOPIC_BANK = Object.assign(window.TOPIC_BANK || {}, {
 
 Modos: `conv`, `red`, `deb`, `orat`, `gelo`, `fun`. Profundidades: `leve`, `medio`, `profundo`.
 
-`assets/data/extra.js` concentra a expansão do banco e usa `concat` por categoria; `assets/data/historia.js` é carregado logo depois e monta a categoria `historia` juntando os temas de História do Brasil e História do Mundo (as chaves antigas `historia-br` e `historia-mundo` continuam no banco só para migrar filtros, salvos e recentes de quem já usava o site). No `index.html`, os dois ficam por último antes de `assets/app.js`. Depois de editar, rode `node tools/validate.js`.
+`assets/data/extra.js` concentra a expansão do banco e usa `concat` por categoria; `assets/data/historia.js` é carregado logo depois e monta a categoria `historia` juntando os temas de História do Brasil e História do Mundo (as chaves antigas `historia-br` e `historia-mundo` continuam no banco só para migrar filtros, salvos e recentes de quem já usava o site); `assets/data/oratoria.js` é carregado por último e troca os textos do modo `orat` pela versão "só o tema", mantendo modo e profundidade de cada linha (e aplicando as mesmas fatias às chaves legadas de História). No `index.html`, os três ficam por último, nesta ordem, antes de `assets/app.js`. Depois de editar, rode `node tools/validate.js`.
 
 ## Publicação
 

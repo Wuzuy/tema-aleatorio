@@ -5,8 +5,8 @@ const root = path.join(__dirname, '..');
 const dir = path.join(root, 'assets', 'data');
 require(path.join(root, 'assets', 'i18n.js'));
 
-// Ordem de carga: arquivos base, depois extra.js e por fim historia.js (mesma do index.html)
-const order = f => (f === 'extra.js' ? 1 : f === 'historia.js' ? 2 : 0);
+// Ordem de carga: arquivos base, depois extra.js, historia.js e por fim oratoria.js (mesma do index.html)
+const order = f => (f === 'extra.js' ? 1 : f === 'historia.js' ? 2 : f === 'oratoria.js' ? 3 : 0);
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort((a, b) => order(a) - order(b) || a.localeCompare(b));
 for (const f of files) require(path.join(dir, f));
 
