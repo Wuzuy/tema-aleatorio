@@ -2,7 +2,7 @@ global.window = {};
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, '..', 'assets', 'data');
-const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+const files = fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort((a, b) => (a === 'extra.js') - (b === 'extra.js'));
 for (const f of files) require(path.join(dir, f));
 const bank = window.TOPIC_BANK;
 const modes = ['conv', 'red', 'deb', 'orat', 'gelo', 'fun'];

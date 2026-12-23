@@ -197,10 +197,7 @@
      ------------------------------------------------------------------------ */
   const el = {
     modeChips: $('mode-chips'),
-    categoryMulti: $('category-multi'),
-    categoryToggle: $('category-toggle'),
-    categoryToggleText: $('category-toggle-text'),
-    categoryPanel: $('category-panel'),
+    categoryField: $('category-field'),
     categoryList: $('category-list'),
     categoryAll: $('category-all'),
     depthSeg: $('depth-seg'),
@@ -319,49 +316,39 @@
     ).join('');
   }
 
-  /* --- Categorias (seleção múltipla; lista vazia = todas) --- */
+  /* --- Categorias (chips alinhados em grade; seleção múltipla; lista vazia = todas) --- */
   function isCategoryChecked(id) {
     const sel = state.filters.categories;
     return sel.length === 0 || sel.indexOf(id) !== -1;
   }
 
-  function categoryOptionHTML(c) {
-    return '<label class="multi-option">' +
-      '<input type="checkbox" class="multi-check" value="' + c.id + '"' + (isCategoryChecked(c.id) ? ' checked' : '') + '>' +
-      '<span class="multi-box" aria-hidden="true"></span>' +
-      '<span class="multi-emoji" aria-hidden="true">' + c.emoji + '</span>' +
-      '<span class="multi-name">' + esc(c[state.lang]) + '</span>' +
-      '</label>';
+  function categoryChipHTML(c) {
+    return '<button type="button" class="cat-chip" data-cat="' + c.id + '" aria-pressed="' + (isCategoryChecked(c.id) ? 'true' : 'false') + '">' +
+      '<span class="cat-emoji" aria-hidden="true">' + c.emoji + '</span>' +
+      '<span class="cat-name">' + esc(c[state.lang]) + '</span>' +
+      '</button>';
   }
 
   function categoryGroupHTML(groupId, titleKey) {
     const wantBr = groupId === 'br';
     const items = CATEGORIES.filter(c => (c.group === 'br') === wantBr);
-    return '<div class="multi-group">' +
-      '<p class="multi-group-title">' + esc(t(titleKey)) + '</p>' +
-      items.map(categoryOptionHTML).join('') +
+    return '<div class="cat-group">' +
+      '<p class="cat-group-title">' + esc(t(titleKey)) + '</p>' +
+      '<div class="cat-grid" role="group" aria-label="' + esc(t(titleKey)) + '">' +
+      items.map(categoryChipHTML).join('') +
+      '</div>' +
       '</div>';
   }
 
   function updateCategoryControl() {
     const sel = state.filters.categories;
     const allSelected = sel.length === 0;
-    Array.prototype.forEach.call(el.categoryList.querySelectorAll('input[type="checkbox"]'), input => {
-      input.checked = allSelected || sel.indexOf(input.value) !== -1;
+    Array.prototype.forEach.call(el.categoryList.querySelectorAll('[data-cat]'), btn => {
+      btn.setAttribute('aria-pressed', !allSelected && sel.indexOf(btn.dataset.cat) !== -1 ? 'true' : 'false');
     });
     el.categoryAll.classList.toggle('is-active', allSelected);
     el.categoryAll.setAttribute('aria-pressed', allSelected ? 'true' : 'false');
-    let label;
-    if (allSelected) {
-      label = t('allCategories');
-    } else if (sel.length === 1) {
-      const c = CAT_BY_ID.get(sel[0]);
-      label = c ? c.emoji + ' ' + c[state.lang] : t('allCategories');
-    } else {
-      label = fmt(t('categoriesSelected'), { n: sel.length });
-    }
-    el.categoryToggleText.textContent = label;
-    el.categoryToggle.classList.toggle('has-filter', !allSelected);
+    el.categoryField.classList.toggle('has-filter', !allSelected);
   }
 
   function buildCategoryList() {
@@ -369,24 +356,19 @@
     updateCategoryControl();
   }
 
-  function openCategoryPanel(open) {
-    const next = open !== undefined ? open : el.categoryPanel.hidden;
-    el.categoryPanel.hidden = !next;
-    el.categoryToggle.setAttribute('aria-expanded', next ? 'true' : 'false');
-    el.categoryMulti.classList.toggle('is-open', next);
-    if (next) {
-      const first = el.categoryList.querySelector('input[type="checkbox"]');
-      if (first) window.setTimeout(() => { if (!el.categoryPanel.hidden) first.focus(); }, 30);
+  function toggleCategory(id) {
+    if (!CAT_BY_ID.has(id)) return;
+    const sel = state.filters.categories;
+    if (sel.length === 0) {
+      // de "todas" para apenas a categoria clicada
+      sel.push(id);
+    } else {
+      const i = sel.indexOf(id);
+      if (i !== -1) sel.splice(i, 1);
+      else sel.push(id);
     }
-  }
-
-  function readCategoryChecks() {
-    const checked = {};
-    Array.prototype.forEach.call(el.categoryList.querySelectorAll('input[type="checkbox"]'), input => {
-      if (input.checked) checked[input.value] = true;
-    });
-    // nenhuma marcada (ou todas) equivale a "todas as categorias"
-    return CATEGORIES.filter(c => checked[c.id]).map(c => c.id);
+    state.filters.categories = sanitizeCategories(sel);
+    onCategoriesChanged();
   }
 
   function onCategoriesChanged() {
@@ -844,7 +826,7 @@
 
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
-    if (el.metaTheme) el.metaTheme.setAttribute('content', state.theme === 'light' ? '#faf6ef' : '#0c1022');
+    if (el.metaTheme) el.metaTheme.setAttribute('content', state.theme === 'light' ? '#f5efe5' : '#150f0c');
   }
 
   function toggleTheme() {
@@ -856,7 +838,7 @@
   /* ------------------------------------------------------------------------
      Roleta de temas
      ------------------------------------------------------------------------ */
-  const WHEEL_COLORS = ['#FFB347', '#FF7A59', '#FF5C8A', '#C084FC', '#60A5FA', '#2DD4BF', '#A3E635', '#F472B6'];
+  const WHEEL_COLORS = ['#DDA15E', '#CC8397', '#E6CCB2', '#E0A8B7', '#C98B7A', '#E9DCC9', '#D4A373', '#B8A1A8'];
   const WHEEL_SEGMENTS = 6;
   const WHEEL_C = 150;                    // viewBox 300x300: centro exato (150,150)
   const WHEEL_R = 143;
@@ -918,7 +900,7 @@
         const y1 = (cy + r * Math.sin(a1)).toFixed(2);
         const large = seg > 180 ? 1 : 0;
         out += '<path d="M' + cx + ' ' + cy + ' L' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x1 + ' ' + y1 + ' Z" fill="' +
-          WHEEL_COLORS[i % WHEEL_COLORS.length] + '" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>';
+          WHEEL_COLORS[i % WHEEL_COLORS.length] + '" stroke="rgba(255,255,255,.4)" stroke-width="1.4"/>';
       }
     }
     const seg = 360 / n;
@@ -935,7 +917,7 @@
       lines.forEach((line, li) => {
         // linhas paralelas, deslocadas perpendicularmente ao raio
         const y = (cy + (li - (lines.length - 1) / 2) * WHEEL_LINE_H).toFixed(2);
-        out += '<text x="' + x + '" y="' + y + '" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" text-anchor="' + anchor + '" dominant-baseline="central" font-family="\'Plus Jakarta Sans\', system-ui, sans-serif" font-size="' + WHEEL_FS + '" font-weight="700" fill="#231326">' + esc(line) + '</text>';
+        out += '<text x="' + x + '" y="' + y + '" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" text-anchor="' + anchor + '" dominant-baseline="central" font-family="\'Hanken Grotesk\', system-ui, sans-serif" font-size="' + WHEEL_FS + '" font-weight="700" fill="#231326">' + esc(line) + '</text>';
       });
     }
     return out;
@@ -1195,23 +1177,14 @@
       onFiltersChanged();
     });
 
-    el.categoryToggle.addEventListener('click', () => openCategoryPanel());
     el.categoryAll.addEventListener('click', () => {
       state.filters.categories = [];
       onCategoriesChanged();
-      openCategoryPanel(false);
-      el.categoryToggle.focus();
     });
-    el.categoryList.addEventListener('change', () => {
-      state.filters.categories = sanitizeCategories(readCategoryChecks());
-      onCategoriesChanged();
-    });
-    el.categoryMulti.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !el.categoryPanel.hidden) {
-        event.stopPropagation();
-        openCategoryPanel(false);
-        el.categoryToggle.focus();
-      }
+    el.categoryList.addEventListener('click', event => {
+      const btn = event.target.closest('[data-cat]');
+      if (!btn || !el.categoryList.contains(btn)) return;
+      toggleCategory(btn.dataset.cat);
     });
 
     el.countMinus.addEventListener('click', () => {
@@ -1255,7 +1228,6 @@
     el.drawer.addEventListener('keydown', trapFocus);
 
     document.addEventListener('click', event => {
-      if (!el.categoryPanel.hidden && !el.categoryMulti.contains(event.target)) openCategoryPanel(false);
       const btn = event.target.closest('[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;

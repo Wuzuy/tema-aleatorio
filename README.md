@@ -1,12 +1,12 @@
 # 🎲 Tema Aleatório
 
-Gerador de temas aleatórios gratuito, em português e inglês: **600 temas originais** em **21 categorias** para conversa, redação, debate, oratória, quebra-gelo e diversão. Sem cadastro, sem anúncios e sem dependências de build.
+Gerador de temas aleatórios gratuito, em português e inglês: **2.520 temas originais** em **21 categorias** para conversa, redação, debate, oratória, quebra-gelo e diversão — 20 temas por categoria em cada um dos 6 modos. Sem cadastro, sem anúncios e sem dependências de build.
 
 **Site publicado:** https://wuzuy.github.io/tema-aleatorio/
 
 ## Funcionalidades
 
-- **Filtros combináveis:** modo (conversa, redação, debate, oratória, quebra-gelo, diversão), categorias (21, incluindo História do Brasil e Cultura Brasileira — escolha uma ou várias), profundidade (leve, médio, profundo) e quantidade (1 a 10).
+- **Filtros combináveis:** modo (conversa, redação, debate, oratória, quebra-gelo, diversão), categorias em grade alinhada de chips com seleção múltipla (21, agrupadas em Brasil e Geral e mundo, incluindo História do Brasil e Cultura Brasileira), profundidade (leve, médio, profundo) e quantidade (1 a 10).
 - **Sorteio independente:** cada sorteio é aleatório entre todos os temas que combinam com os filtros, sem rodadas nem temas guardados. O contador mostra quantos temas disponíveis existem e avisa quando a combinação de filtros está vazia.
 - **Ações por tema:** salvar na biblioteca, copiar, compartilhar (Web Share API com fallback para copiar link + tema) e trocar por outro tema da mesma seleção.
 - **Sua biblioteca:** painel lateral com salvos e sorteios recentes, tudo guardado no `localStorage` do navegador.
@@ -24,9 +24,9 @@ index.html            página única (marcação e textos estáticos em PT)
 assets/
   i18n.js             metadados de categorias/modos/profundidades e textos PT/EN
   app.js              toda a lógica da aplicação
-  styles.css          estilos (temas escuro e claro, responsivo)
+  styles.css          estilos (visual editorial quente inspirado no Em Pauta, temas escuro e claro, responsivo)
   favicon.svg         ícone
-  data/*.js           banco de 600 temas (7 arquivos, [modo, profundidade, pt, en])
+  data/*.js           banco de 2.520 temas (8 arquivos, [modo, profundidade, pt, en]; extra.js traz a expansão)
 tools/
   validate.js         valida contagem, modos, profundidades e duplicatas
   serve.js            servidor estático local para desenvolvimento
@@ -47,7 +47,7 @@ Qualquer servidor estático funciona (`python -m http.server`, extensão Live Se
 node tools/validate.js
 ```
 
-Saída esperada: `TOTAL 600 DUPLICATES 0 BAD 0`.
+Saída esperada: `TOTAL 2520 DUPLICATES 0 BAD 0`.
 
 ## Adicionar temas
 
@@ -61,7 +61,9 @@ window.TOPIC_BANK = Object.assign(window.TOPIC_BANK || {}, {
 });
 ```
 
-Modos: `conv`, `red`, `deb`, `orat`, `gelo`, `fun`. Profundidades: `leve`, `medio`, `profundo`. Depois de editar, rode `node tools/validate.js`.
+Modos: `conv`, `red`, `deb`, `orat`, `gelo`, `fun`. Profundidades: `leve`, `medio`, `profundo`.
+
+`assets/data/extra.js` concentra a expansão do banco e usa `concat` por categoria: ele precisa ser carregado (e validado) depois dos arquivos base. No `index.html`, fica por último antes de `assets/app.js`. Depois de editar, rode `node tools/validate.js`.
 
 ## Publicação
 
