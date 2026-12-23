@@ -30,6 +30,22 @@
   const TOPIC_BY_ID = new Map(TOPICS.map(tp => [tp.id, tp]));
   const TOTAL_TOPICS = TOPICS.length;
 
+  // Categorias de História (Brasil e mundo) foram unidas em "historia".
+  // Compatibilidade: filtros, salvos e recentes antigos apontam para os ids legados.
+  const CAT_ALIASES = { 'historia-br': 'historia', 'historia-mundo': 'historia' };
+  const LEGACY_TOPIC_MAP = new Map();
+  (function buildLegacyTopicMap() {
+    const newRows = bank['historia'] || [];
+    const indexByPt = new Map();
+    newRows.forEach((row, i) => { if (!indexByPt.has(row[2])) indexByPt.set(row[2], i); });
+    ['historia-br', 'historia-mundo'].forEach(oldCat => {
+      (bank[oldCat] || []).forEach((row, i) => {
+        const j = indexByPt.get(row[2]);
+        if (j !== undefined) LEGACY_TOPIC_MAP.set(oldCat + ':' + i, 'historia:' + j);
+      });
+    });
+  })();
+
   /* ------------------------------------------------------------------------
      Armazenamento local (à prova de falhas)
      ------------------------------------------------------------------------ */
@@ -105,7 +121,8 @@
     if (!Array.isArray(list)) return [];
     const seen = new Set();
     const out = [];
-    list.forEach(id => {
+    list.forEach(rawId => {
+      const id = LEGACY_TOPIC_MAP.get(rawId) || rawId;
       if (typeof id === 'string' && TOPIC_BY_ID.has(id) && !seen.has(id)) {
         seen.add(id);
         out.push(id);
@@ -124,7 +141,8 @@
     if (!Array.isArray(list)) return [];
     const seen = new Set();
     const out = [];
-    list.forEach(id => {
+    list.forEach(rawId => {
+      const id = CAT_ALIASES[rawId] || rawId;
       if (typeof id === 'string' && CAT_BY_ID.has(id) && !seen.has(id)) {
         seen.add(id);
         out.push(id);
@@ -141,9 +159,10 @@
       if (MODES.some(m => m.id === raw.mode)) f.mode = raw.mode;
       if (Array.isArray(raw.categories)) {
         f.categories = sanitizeCategories(raw.categories);
-      } else if (raw.category && raw.category !== 'all' && CAT_BY_ID.has(raw.category)) {
-        // migra o formato antigo de categoria única
-        f.categories = sanitizeCategories([raw.category]);
+      } else if (raw.category) {
+        // migra o formato antigo de categoria única (inclui ids legados de História)
+        const single = CAT_ALIASES[raw.category] || raw.category;
+        if (single !== 'all' && CAT_BY_ID.has(single)) f.categories = sanitizeCategories([single]);
       }
       if (DEPTHS.some(d => d.id === raw.depth)) f.depth = raw.depth;
       const c = Number(raw.count);
@@ -191,6 +210,11 @@
       token: 0
     }
   };
+
+  // Persiste o estado já migrado (ids legados de História em filtros/salvos/recentes)
+  store.set(KEYS.saved, state.saved);
+  store.set(KEYS.recent, state.recent);
+  store.set(KEYS.filters, state.filters);
 
   /* ------------------------------------------------------------------------
      Elementos

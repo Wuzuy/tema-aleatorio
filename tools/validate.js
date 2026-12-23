@@ -1,15 +1,24 @@
 global.window = {};
 const fs = require('fs');
 const path = require('path');
-const dir = path.join(__dirname, '..', 'assets', 'data');
-const files = fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort((a, b) => (a === 'extra.js') - (b === 'extra.js'));
+const root = path.join(__dirname, '..');
+const dir = path.join(root, 'assets', 'data');
+require(path.join(root, 'assets', 'i18n.js'));
+
+// Ordem de carga: arquivos base, depois extra.js e por fim historia.js (mesma do index.html)
+const order = f => (f === 'extra.js' ? 1 : f === 'historia.js' ? 2 : 0);
+const files = fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort((a, b) => order(a) - order(b) || a.localeCompare(b));
 for (const f of files) require(path.join(dir, f));
+
 const bank = window.TOPIC_BANK;
+const categories = window.TA_META.categories.map(c => c.id);
+const legacy = ['historia-br', 'historia-mundo'];
 const modes = ['conv', 'red', 'deb', 'orat', 'gelo', 'fun'];
 const depths = ['leve', 'medio', 'profundo'];
 let total = 0, ids = new Set(), dup = 0, bad = [];
 const modeTotals = {}, depthTotals = {};
-for (const [cat, arr] of Object.entries(bank)) {
+for (const cat of categories) {
+  const arr = bank[cat] || [];
   const mc = {}, dc = {};
   arr.forEach((t, i) => {
     if (t.length !== 4) bad.push(cat + ':' + i + ' len');
@@ -24,7 +33,12 @@ for (const [cat, arr] of Object.entries(bank)) {
   const missM = modes.filter(m => !mc[m]);
   const missD = depths.filter(d => !dc[d]);
   total += arr.length;
-  console.log(cat.padEnd(15), String(arr.length).padStart(2), 'modes', JSON.stringify(mc), 'depths', JSON.stringify(dc), missM.length ? 'MISSING MODES: ' + missM : '', missD.length ? 'MISSING DEPTHS: ' + missD : '');
+  console.log(cat.padEnd(15), String(arr.length).padStart(3), 'modes', JSON.stringify(mc), 'depths', JSON.stringify(dc), missM.length ? 'MISSING MODES: ' + missM : '', missD.length ? 'MISSING DEPTHS: ' + missD : '');
 }
+// Chaves legadas usadas só para migrar ids antigos; não entram na contagem
+const orphans = Object.keys(bank).filter(k => !categories.includes(k) && !legacy.includes(k));
+if (orphans.length) console.log('ORPHAN CATEGORIES', orphans);
+for (const k of legacy) if (!Array.isArray(bank[k])) console.log('MISSING LEGACY', k);
+console.log('CATEGORIES', categories.length, 'FILES', files.length);
 console.log('TOTAL', total, 'DUPLICATES', dup, 'BAD', bad.length, bad);
 console.log('MODE TOTALS', modeTotals, 'DEPTH TOTALS', depthTotals);

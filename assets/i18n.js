@@ -4,9 +4,8 @@
 
   window.TA_META = {
     categories: [
-      { id: 'historia-br', emoji: '📜', pt: 'História do Brasil', en: 'Brazilian History', group: 'br' },
       { id: 'cultura-br', emoji: '🇧🇷', pt: 'Cultura Brasileira', en: 'Brazilian Culture', group: 'br' },
-      { id: 'historia-mundo', emoji: '🏛️', pt: 'História do Mundo', en: 'World History', group: 'world' },
+      { id: 'historia', emoji: '🏛️', pt: 'História', en: 'History', group: 'world' },
       { id: 'ciencia', emoji: '🔬', pt: 'Ciência', en: 'Science', group: 'world' },
       { id: 'tecnologia', emoji: '💻', pt: 'Tecnologia', en: 'Technology', group: 'world' },
       { id: 'filosofia', emoji: '🤔', pt: 'Filosofia', en: 'Philosophy', group: 'world' },
@@ -46,7 +45,7 @@
   window.TA_I18N = {
     pt: {
       docTitle: 'Tema Aleatório — Gerador de Temas para Conversa, Redação, Debate e Oratória',
-      metaDesc: 'Sorteie temas de graça em 1 clique: 2.520 ideias para conversa, redação, debate e oratória em 21 categorias, incluindo História do Brasil e Cultura Brasileira. Em português e inglês, sem cadastro.',
+      metaDesc: 'Sorteie temas de graça em 1 clique: 2.520 ideias para conversa, redação, debate e oratória em 20 categorias, incluindo História (Brasil e mundo) e Cultura Brasileira. Em português e inglês, sem cadastro.',
       skip: 'Pular para o sorteador',
       navLabel: 'Navegação principal',
       navGenerator: 'Sorteador',
@@ -55,7 +54,7 @@
       navTimer: 'Cronômetro',
       navSaved: 'Salvos',
       themeToggle: 'Alternar tema claro e escuro',
-      eyebrow: '2.520 temas · 21 categorias · grátis e sem cadastro',
+      eyebrow: '2.520 temas · 20 categorias · grátis e sem cadastro',
       heroTitle: 'Nunca mais fique <span class="grad-text">sem assunto</span>.',
       heroSub: 'Sorteie temas de conversa, redação, debate e oratória em um clique. Temas do Brasil e do mundo, com filtros de modo, categorias e profundidade.',
       genSrTitle: 'Sorteador de temas',
@@ -114,7 +113,7 @@
       timerDoneToast: 'Tempo esgotado! Respire e conclua sua fala.',
       howTitle: 'Feito para pensar, falar e escrever',
       how1Title: 'Filtros que funcionam',
-      how1Text: 'Categorias em grade com seleção múltipla, mais modo, profundidade e quantidade em um só lugar — 21 categorias, incluindo História do Brasil e Cultura Brasileira, com 20 temas por modo em cada uma.',
+      how1Text: 'Categorias em grade com seleção múltipla, mais modo, profundidade e quantidade em um só lugar — 20 categorias, com História reunindo Brasil e mundo e Cultura Brasileira em destaque, para 2.520 temas no total.',
       how2Title: 'Sorteio de verdade',
       how2Text: 'Cada sorteio é independente: os temas vêm sempre de tudo o que combina com os seus filtros, sem esconder opções. Se quiser outro, é só trocar ou sortear de novo.',
       how3Title: 'Seus, em qualquer lugar',
@@ -141,7 +140,7 @@
     },
     en: {
       docTitle: 'Tema Aleatório — Random Topic Generator for Conversation, Writing, Debate & Speech',
-      metaDesc: 'Draw random topics in one click: 2,520 ideas for conversation, writing, debate and speech across 21 categories, including Brazilian History and Brazilian Culture. Free, bilingual, no sign-up.',
+      metaDesc: 'Draw random topics in one click: 2,520 ideas for conversation, writing, debate and speech across 20 categories, including History (Brazil and the world) and Brazilian Culture. Free, bilingual, no sign-up.',
       skip: 'Skip to the picker',
       navLabel: 'Main navigation',
       navGenerator: 'Picker',
@@ -150,7 +149,7 @@
       navTimer: 'Timer',
       navSaved: 'Saved',
       themeToggle: 'Switch between light and dark theme',
-      eyebrow: '2,520 topics · 21 categories · free, no sign-up',
+      eyebrow: '2,520 topics · 20 categories · free, no sign-up',
       heroTitle: 'Never run out of <span class="grad-text">something to say</span>.',
       heroSub: 'Draw conversation, writing, debate and speech topics in one click. Brazilian and global themes, with filters for mode, categories and depth.',
       genSrTitle: 'Topic picker',
@@ -209,7 +208,7 @@
       timerDoneToast: "Time's up! Breathe and wrap up your speech.",
       howTitle: 'Made for thinking, speaking and writing',
       how1Title: 'Filters that actually work',
-      how1Text: 'Categories laid out in a grid with multi-select, plus mode, depth and count in one place — 21 categories, including Brazilian History and Brazilian Culture, with 20 topics per mode in each.',
+      how1Text: 'Categories laid out in a grid with multi-select, plus mode, depth and count in one place — 20 categories, with History bringing Brazil and the world together and Brazilian Culture up front, for 2,520 topics in total.',
       how2Title: 'A real random draw',
       how2Text: 'Every draw is independent: topics always come from everything that matches your filters, with nothing held back. Want another one? Just swap it or draw again.',
       how3Title: 'Yours, anywhere',

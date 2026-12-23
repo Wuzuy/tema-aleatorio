@@ -1,12 +1,12 @@
 # 🎲 Tema Aleatório
 
-Gerador de temas aleatórios gratuito, em português e inglês: **2.520 temas originais** em **21 categorias** para conversa, redação, debate, oratória, quebra-gelo e diversão — 20 temas por categoria em cada um dos 6 modos. Sem cadastro, sem anúncios e sem dependências de build.
+Gerador de temas aleatórios gratuito, em português e inglês: **2.520 temas originais** em **20 categorias** para conversa, redação, debate, oratória, quebra-gelo e diversão — 20 temas por categoria em cada um dos 6 modos (História reúne Brasil e mundo, com 40 por modo). Sem cadastro, sem anúncios e sem dependências de build.
 
 **Site publicado:** https://wuzuy.github.io/tema-aleatorio/
 
 ## Funcionalidades
 
-- **Filtros combináveis:** modo (conversa, redação, debate, oratória, quebra-gelo, diversão), categorias em grade alinhada de chips com seleção múltipla (21, agrupadas em Brasil e Geral e mundo, incluindo História do Brasil e Cultura Brasileira), profundidade (leve, médio, profundo) e quantidade (1 a 10).
+- **Filtros combináveis:** modo (conversa, redação, debate, oratória, quebra-gelo, diversão), categorias em grade alinhada de chips com seleção múltipla (20, agrupadas em Brasil — com Cultura Brasileira — e Geral e mundo — com História misturando Brasil e mundo), profundidade (leve, médio, profundo) e quantidade (1 a 10).
 - **Sorteio independente:** cada sorteio é aleatório entre todos os temas que combinam com os filtros, sem rodadas nem temas guardados. O contador mostra quantos temas disponíveis existem e avisa quando a combinação de filtros está vazia.
 - **Ações por tema:** salvar na biblioteca, copiar, compartilhar (Web Share API com fallback para copiar link + tema) e trocar por outro tema da mesma seleção.
 - **Sua biblioteca:** painel lateral com salvos e sorteios recentes, tudo guardado no `localStorage` do navegador.
@@ -26,7 +26,7 @@ assets/
   app.js              toda a lógica da aplicação
   styles.css          estilos (visual editorial quente inspirado no Em Pauta, temas escuro e claro, responsivo)
   favicon.svg         ícone
-  data/*.js           banco de 2.520 temas (8 arquivos, [modo, profundidade, pt, en]; extra.js traz a expansão)
+  data/*.js           banco de 2.520 temas (9 arquivos, [modo, profundidade, pt, en]; extra.js traz a expansão e historia.js une História do Brasil e do mundo)
 tools/
   validate.js         valida contagem, modos, profundidades e duplicatas
   serve.js            servidor estático local para desenvolvimento
@@ -55,7 +55,7 @@ Cada arquivo em `assets/data/` registra temas por categoria:
 
 ```js
 window.TOPIC_BANK = Object.assign(window.TOPIC_BANK || {}, {
-  "historia-br": [
+  "historia": [
     ["conv", "leve", "Texto em português", "English text"]
   ]
 });
@@ -63,7 +63,7 @@ window.TOPIC_BANK = Object.assign(window.TOPIC_BANK || {}, {
 
 Modos: `conv`, `red`, `deb`, `orat`, `gelo`, `fun`. Profundidades: `leve`, `medio`, `profundo`.
 
-`assets/data/extra.js` concentra a expansão do banco e usa `concat` por categoria: ele precisa ser carregado (e validado) depois dos arquivos base. No `index.html`, fica por último antes de `assets/app.js`. Depois de editar, rode `node tools/validate.js`.
+`assets/data/extra.js` concentra a expansão do banco e usa `concat` por categoria; `assets/data/historia.js` é carregado logo depois e monta a categoria `historia` juntando os temas de História do Brasil e História do Mundo (as chaves antigas `historia-br` e `historia-mundo` continuam no banco só para migrar filtros, salvos e recentes de quem já usava o site). No `index.html`, os dois ficam por último antes de `assets/app.js`. Depois de editar, rode `node tools/validate.js`.
 
 ## Publicação
 
